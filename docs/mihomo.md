@@ -2,6 +2,8 @@
 
 本章只替换**访问端**。已有 Mihomo 的设备无需额外 Python、SSH 访问进程或访问计划任务。对端仍需把服务发布至 VPS；如果本机也要被访问，继续运行自己的 OpenSSH 反向转发。普通 Clash 版本未必支持 SSH 出站。
 
+如果要给多台设备分发同一份订阅，先看[专用代理账号方案](subscription.md)。本章的 SSH 出站需要每台设备单独管理密钥。
+
 ## 1. 选择模板和密钥
 
 在 A 取 configs/A.yaml，在 B 取 configs/B.yaml。示例专用于端口映射，包含 MATCH,DIRECT，不能用它整体覆盖日常代理订阅。以下为 A 的核心配置。
