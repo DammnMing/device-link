@@ -1,0 +1,16 @@
+personal/
+private/
+dist/
+.env
+.env.*
+*.key
+*.pem
+*.pfx
+*.ppk
+id_ed25519*
+id_rsa*
+*.local.*
+*.log
+*.bak
+subscription.url
+config.yaml
