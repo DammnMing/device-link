@@ -1,27 +1,37 @@
 # T3 Code 自建中继隧道指南
 
-用一台有公网 IP 的 Linux VPS，让两台位于不同内网的电脑互相访问 T3 Code，同时让两端 Agent 通过自建隧道协作。
+用一台公网 Linux VPS 连接两台内网电脑。VPS 只运行 OpenSSH，电脑各自运行 T3 Code。桌面和 Agent 分别配对，可以不经过 T3 Connect 的数据转发线路。手机可沿用原线路。
 
-这里的 VPS 运行 OpenSSH，负责转发连接。桌面客户端和 Agent 分别保存连接地址，两边都需要单独验证。手机等其他客户端可以保留自己的 T3 Connect 线路。
+[下载离线指南、PDF 和配置包](https://github.com/DammnMing/t3-self-hosted-tunnel/releases/latest) · [快速部署](QUICKSTART.md) · [验证记录](tests/README.md)
 
-## 从这里开始
+## 零基础用户
 
-- [双机接线与验收](docs/two-machines.md) 说明每个端口属于哪台机器，并给出检查环境身份和 Agent 关联的方法。
-- [维护与迁移](docs/maintenance.md) 说明怎样定位断线、替换 VPS 和回滚。
-- [编写计划](ROADMAP.md) 区分已发布内容和待验证的方案。
+[复制一段话交给 Agent](docs/beginner.md) · [根目录 SKILL.md](SKILL.md)。包含 RustDesk、DStatus 原作者仓库和人工确认说明。
 
-## 选哪种方式
+## 先选路线
 
-| 需要做的事 | 服务发布端 | 访问端 |
-| --- | --- | --- |
-| 只用系统 SSH | OpenSSH 反向转发 | OpenSSH 本地转发 |
-| 已经在用 Clash Verge Rev | OpenSSH 反向转发 | Mihomo SSH 出站和 tunnels |
-| 只访问其他电脑 | 由对方发布 | 本机可只用 Mihomo 建立访问线路 |
+| 你要做什么 | 从哪里开始 |
+| --- | --- |
+| 第一次部署双向连接 | [快速部署](QUICKSTART.md) → [VPS](docs/vps.md) → [Windows](docs/windows.md) |
+| 用 Clash 内核代替本地 SSH 访问进程 | [Mihomo、Verge 与 OpenWrt](docs/mihomo.md) |
+| 桌面已连通，Agent 仍走中继 | [配对和关联](docs/link.md) → [双向验收](docs/two-machines.md) |
+| 加电脑、重装、轮换密钥 | [扩展与安全](docs/operations.md) |
+| 迁移、排障、恢复 | [维护与迁移](docs/maintenance.md) |
+| 检查脚本、重建文档 | [测试说明](tests/README.md) · [版本记录](CHANGELOG.md) |
 
-双向访问时，每台电脑同时承担发布端和访问端两个角色。使用 Mihomo 接管访问端时，应先停止占用同一本地端口的 SSH 正向转发。
+## 一次请求经过哪里
 
-## 使用范围
+```text
+A 的桌面或 Agent
+  → A 本地 127.0.0.1:13774
+  → SSH 本地转发或 Mihomo SSH
+  → VPS 127.0.0.1:3774
+  → B 主动建立的 SSH 反向转发
+  → B 本地 127.0.0.1:3773
+```
 
-本项目为独立社区文档。首版面向已有隧道的用户，提供端口规划、验收和迁移清单。从零安装、自动化脚本及可导入配置仍在编写计划中。
+访问 A 时，B 用 13773，VPS 用 3773。两个方向的本地地址都写回环 IP。每次看到 127.0.0.1，先确认程序在哪台机器上运行。
 
-请只连接自己管理或获准使用的设备。VPS 能接触转发的 HTTP 流量，应选用可信主机。公开提问前请移除真实地址、订阅链接、密钥、配对码和设备标识。
+**信任范围**　两段 SSH 分别终止于 VPS。中间回环上的 HTTP 没有端到端加密，VPS 管理者及本地程序可能访问监听端口。请选择可信的专用服务器，保留应用授权。不要把 T3、Mihomo 控制器或映射端口开放到公网。
+
+这是社区维护的独立指南。支持范围和未测试项目见验证记录。公开反馈请删除主机标识、订阅地址、私钥和配对信息。

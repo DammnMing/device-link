@@ -14,3 +14,10 @@ id_rsa*
 *.bak
 subscription.url
 config.yaml
+.venv/
+.tools/
+__pycache__/
+*.pub
+known_hosts*
+*.zip
+node_modules/

@@ -1,0 +1,19 @@
+mode: rule
+allow-lan: false
+proxies:
+  - name: T3-SSH
+    type: ssh
+    server: "relay.example.org"
+    port: 22
+    username: t3b
+    private-key: "./B.key"
+    host-key:
+      - "ssh-ed25519 REPLACE_WITH_VERIFIED_HOST_PUBLIC_KEY_BASE64"
+    host-key-algorithms: [ssh-ed25519]
+tunnels:
+  - network: [tcp]
+    address: 127.0.0.1:13773
+    target: 127.0.0.1:3773
+    proxy: T3-SSH
+rules:
+  - MATCH,DIRECT
