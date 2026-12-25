@@ -18,6 +18,7 @@
 | 桌面已连通，Agent 仍走中继 | [配对和关联](docs/link.md) → [双向验收](docs/two-machines.md) |
 | 加电脑、重装、轮换密钥 | [扩展与安全](docs/operations.md) |
 | 迁移、排障、恢复 | [维护与迁移](docs/maintenance.md) |
+| 迁移后只清理旧中继，保留 T3 配对 | [退役清单与验收](docs/retirement.md) |
 | 检查脚本、重建文档 | [测试说明](tests/README.md) · [版本记录](CHANGELOG.md) |
 
 ## 一次请求经过哪里
