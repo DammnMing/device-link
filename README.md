@@ -1,8 +1,8 @@
-# T3 Code 自建中继隧道指南
+# 设备互联（device-link）
 
-用一台公网 Linux VPS 连接两台内网电脑。基础方案只需在 VPS 上运行 OpenSSH。已有加密代理入口时，也可以用一份私有 Clash 订阅访问两台电脑。桌面和 Agent 分别配对，可以不经过 T3 Connect 的数据转发线路。手机可沿用原线路。
+通过一台自建中继服务器，让不同网络中的电脑、手机和服务器访问彼此开放的服务。目前已验证 T3 Code 和 Orca。基础方案只需在 VPS 上运行 OpenSSH。已有加密代理入口时，也可以用一份私有 Clash 订阅访问两台电脑。T3 桌面和 Agent 分别配对，可以不经过 T3 Connect 的数据转发线路。手机可沿用原线路。
 
-[下载已发布版本的离线指南、PDF 和配置包](https://github.com/DammnMing/t3-self-hosted-tunnel/releases/latest) · [快速部署](QUICKSTART.md) · [验证记录](tests/README.md)
+[下载已发布版本的离线指南、PDF 和配置包](https://github.com/DammnMing/device-link/releases/latest) · [快速部署](QUICKSTART.md) · [验证记录](tests/README.md)
 
 ## 双机维护速查
 

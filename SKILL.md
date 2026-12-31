@@ -1,6 +1,6 @@
 ---
-name: t3-self-hosted-tunnel
-description: 为非技术用户规划、搭建、验收或迁移 T3 Code 桌面与 Agent 的跨设备自建连接。适合希望一句话委托部署、诊断仍走官方中继、使用 Clash 接入、发布共享订阅、更换 VPS 或清理旧中继 的场景。
+name: device-link
+description: 为非技术用户规划、搭建、验收或迁移跨设备连接，支持 T3 Code 和 Orca。适合希望一句话委托部署、诊断仍走官方中继、使用 Clash 接入、发布共享订阅、更换 VPS 或清理旧中继 的场景。
 ---
 
 # 从用户目标开始
