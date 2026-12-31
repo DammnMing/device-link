@@ -13,8 +13,8 @@ def relay(config, host):
     rules = data["route"]["rules"]
     old, deny = [r for r in rules if not r.get("outbound", "").startswith("home-")][:2]
     users = old["auth_user"]
-    if not (users and users == deny.get("auth_user") and deny["action"] == "reject"
-            and old["outbound"] == "t3-local" and old["ip_cidr"] == ["127.0.0.1/32"]
+    if not (users and deny == {"auth_user": users, "action": "reject"}
+            and old.get("network") in ("tcp", ["tcp"]) and old["outbound"] == "t3-local" and old["ip_cidr"] == ["127.0.0.1/32"]
             and sorted(old["port"]) == [3773, 3774]):
         raise ValueError("unexpected relay policy")
     tag = "home-" + host.split(".")[0]
