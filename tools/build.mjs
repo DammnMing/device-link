@@ -3,7 +3,7 @@ import {posix,resolve} from 'node:path'
 import {pathToFileURL} from 'node:url'
 import {marked} from 'marked'
 import {chromium} from 'playwright-core'
-const files=['README.md','docs/beginner.md','QUICKSTART.md','docs/vps.md','docs/windows.md','docs/mihomo.md','docs/subscription.md','docs/link.md','docs/two-machines.md','docs/operations.md','docs/maintenance.md','docs/retirement.md','tests/README.md','tests/skill-cases.md','SKILL.md','CHANGELOG.md','ROADMAP.md']
+const files=['README.md','docs/beginner.md','QUICKSTART.md','docs/vps.md','docs/windows.md','docs/mihomo.md','docs/subscription.md','docs/link.md','docs/two-machines.md','docs/operations.md','docs/maintenance.md','docs/home-tcp.md','docs/retirement.md','tests/README.md','tests/skill-cases.md','SKILL.md','CHANGELOG.md','ROADMAP.md']
 const get=f=>read(f,'utf8')
 let nav='',body=''
 for(const [i,file] of files.entries()){

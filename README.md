@@ -4,6 +4,17 @@
 
 [下载已发布版本的离线指南、PDF 和配置包](https://github.com/DammnMing/t3-self-hosted-tunnel/releases/latest) · [快速部署](QUICKSTART.md) · [验证记录](tests/README.md)
 
+## 双机维护速查
+
+维护现有 12700H 和 1440F 时，先看 [T3 与 Orca 双机维护手册](docs/home-tcp.md)。其中包含 VPS 一键巡检、Windows 回连检查、共享订阅更新及回退步骤。
+
+| 目标电脑 | T3 地址 | Orca 服务地址 | VPS 上的 SSH 回连端口（固定 / SOCKS） |
+| --- | --- | --- | --- |
+| 12700H | `http://12700h.home:3773` | `http://12700h.home:6768` | 3774 / 23774 |
+| 1440F | `http://1440f.home:3773` | `http://1440f.home:6768` | 3773 / 23773 |
+
+这些域名适用于已配置的 VPS 和正确分流的 Clash 客户端。Orca 远程管理仍需配对。下文的 A、B 示例说明原有固定转发方式。
+
 ## 零基础用户
 
 [复制一段话交给 Agent](docs/beginner.md) · [根目录 SKILL.md](SKILL.md)。包含 RustDesk、DStatus 原作者仓库和人工确认说明。
