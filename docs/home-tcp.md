@@ -1,6 +1,6 @@
 # T3 与 Orca 双机维护手册
 
-两台 Windows 电脑主动连接阿里云 VPS。SSH 的固定转发保留原有 T3 入口，反向 SOCKS 转发只允许访问目标电脑的 TCP 3773 和 6768。VPS 用 sing-box 分流，其他设备通过共享 Clash 订阅访问。这里只提供指定服务，不能用 ping、广播发现或文件共享判断隧道是否正常。
+两台 Windows 电脑主动连接阿里云 VPS。SSH 固定转发保留原有 T3 入口。当前双机的反向 SOCKS 转发允许访问目标电脑回环地址上的 TCP 3773（T3）、6768（Orca）和 22222（SSH）。共享 Clash 订阅的域名规则仅放行 T3 和 Orca。双机 SSH 另用本地别名和密钥。不能用 ping、广播发现或文件共享判断隧道是否正常。
 
 ## 1. 先在 VPS 上巡检
 
@@ -41,11 +41,34 @@ VPS 回连账号采用 `link-设备名` 格式。12700H 使用 `link-12700h`，1
 | VPS 能访问，Clash 客户端失败 | 更新订阅，检查规则模式、T3-Relay 节点和域名规则命中情况。确认应用走代理端解析，或由 TUN 接管流量和 DNS。 |
 | Orca 首页正常但无法管理 | 在 VPS 的 Orca 运行账号下检查配对记录和实际读取权限。HTTP 200 或 WebSocket 101 均不能证明已授权。 |
 
+### 双向 SSH 登录
+
+在 12700H 执行 `ssh 1440F whoami`，预期返回 `damnming-1440f\admin`。在 1440F 执行 `ssh 12700H whoami`，预期返回 `12700h-es\v_v25`。这些命令使用目标 Windows 账户的权限。VPS 的两个回连账户仍禁止命令会话。若 T3 正常但 SSH 失败，先用 `ssh -G 1440F` 或 `ssh -G 12700H` 核对本机别名、代理入口和密钥路径，再检查目标机 22222 监听及回连任务的 PermitRemoteOpen。不要跳过主机密钥验证。
+
+### 断网后端口仍被占用
+
+Windows 的 `T3-Ali-Return` 在 SSH 退出后等待 15 秒再试。VPS 为两个回连账户分别设置 `ClientAliveInterval 6` 和 `ClientAliveCountMax 4`。仍有转发流量时，心跳超时可能延后。
+
+每台电脑另有一个约每 10 秒运行的 systemd 定时器。清理脚本要求同一账户的同一个 sshd 进程占用该机两个端口、至少 60 秒未收到客户端数据，且最近 25 秒该账户有新的公钥认证成功记录。等待 1 秒复核后才终止旧会话。正常连接无需手动清理。
+
+在 VPS 上检查定时器和最近的恢复记录：
+
+~~~bash
+for host in 12700h 1440f; do
+  unit="link-${host}-recover"
+  systemctl is-active "$unit.timer"
+  journalctl -u "$unit.service" --since "30 min ago" --no-pager |
+    grep -E 'Released stale|Failed|TimeoutExpired' || true
+done
+~~~
+
+`Released stale` 表示已释放旧会话。随后按第 1 节核对端口和服务，再从对端执行 SSH 身份检查。2026-12-31 模拟断网后，两台电脑均自行重连，1440F 的清理日志确认旧会话已释放，恢复后双向 SSH 实测通过。该机制无法唤醒休眠电脑或启动已退出的应用。
+
 ### Windows 本机检查
 
 ~~~powershell
 Get-ScheduledTask -TaskName 'T3-Ali-*' | Select-Object TaskName, State
-Get-NetTCPConnection -State Listen -LocalPort 3773,6768 -ErrorAction SilentlyContinue |
+Get-NetTCPConnection -State Listen -LocalPort 3773,6768,22222 -ErrorAction SilentlyContinue |
   Select-Object LocalAddress, LocalPort, OwningProcess
 curl.exe --noproxy "*" --max-time 5 http://127.0.0.1:3773/.well-known/t3/environment
 curl.exe --noproxy "*" --max-time 5 -o NUL -w "%{http_code}" http://127.0.0.1:6768/
@@ -75,6 +98,8 @@ curl --noproxy "" --socks5 127.0.0.1:23773 --max-time 5 -o /dev/null -w '%{http_
 ## 4. 手动接入与候选配置
 
 下方脚本适用于符合预期结构的基础配置。现网有额外的 VPS 本机入口，脚本可能拒绝其规则顺序。遇到 unexpected relay policy 时保留原配置，逐项比对，不要删除拒绝规则来绕过检查。
+
+下方示例仅用于 T3 和 Orca。维护现有双机时，保留原任务中 PermitRemoteOpen 的 127.0.0.1:22222，避免中断 SSH 互联。不要将此端口加入共享订阅。
 
 本工具只生成候选文件。使用 Python 3，客户端模式还需要已有的 PyYAML。文件包含原有凭据，请在私有目录中生成，勿提交。默认只支持 T3 3773 和 Orca 6768，所有共享 T3-Relay 账号的设备具有相同权限。不会自动启用 TUN。
 
